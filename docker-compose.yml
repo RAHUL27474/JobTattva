@@ -1,0 +1,41 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+    depends_on:
+      - db
+
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_BASE_URL=http://server:4000
+    depends_on:
+      - server
+
+  # Optional placeholder database service (remove if not needed)
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=jobtattva
+      - POSTGRES_PASSWORD=jobtattva
+      - POSTGRES_DB=jobtattva
+    ports:
+      - "5432:5432"
+    volumes:
+      - jobtattva_pg:/var/lib/postgresql/data
+
+volumes:
+  jobtattva_pg:
+
